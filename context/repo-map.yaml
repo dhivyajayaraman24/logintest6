@@ -1,0 +1,73 @@
+schema_version: repo-map.v1
+commit: ccae9bb                      # repo commit this map describes; a mismatch flags a stale map
+
+protected:                           # paths the coding agent must not edit
+  - .codex/
+  - docs/prd.md
+  - docs/ard.md
+
+layers:
+  backend:
+    backend/api/__init__.py: "FastAPI application package marker for imports under backend/api."
+    backend/api/main.py: "FastAPI entry point; creates app, initializes session storage in lifespan, registers auth and employee routers, exposes GET /api/health, and handles validation/access-denial responses."
+    backend/api/employee/__init__.py: "Employee domain package marker for auth, access, identity, route, session, and migration modules."
+    backend/api/employee/access.py: "Private employee authorization guard; defines EmployeeAccessDenied, AuthorizedEmployee, authorize_employee_request(), session expiry checks, account-status checks, and qualifying activity recording."
+    backend/api/employee/auth.py: "Employee sign-in API router; defines POST /api/auth/sign-in, request/response models, provider/session dependencies, generic rejection/unavailable errors, and secure session cookie issuance."
+    backend/api/employee/config.py: "Environment-backed identity-provider settings; defines deployment/auth enums, EmployeeIdentitySettings validators, and cached get_employee_identity_settings()."
+    backend/api/employee/identity.py: "HTTP adapter for the managed employee identity provider; verifies credentials, reads account status, builds auth headers, extracts account IDs, and coerces provider status payloads."
+    backend/api/employee/migrations/20261218_create_employee_session.py: "Static migration artifact for employee_session storage; exposes upgrade_sql(dialect_name) for SQLite/PostgreSQL DDL and downgrade_sql()."
+    backend/api/employee/migrations/__init__.py: "Employee persistence migration package marker."
+    backend/api/employee/routes.py: "Employee page and data routes; serves /login and /employee HTML, exposes GET /api/employee/home, injects test bootstrap credentials, and maps provider IDs to employee details."
+    backend/api/employee/sessions.py: "SQL-backed employee session store; defines settings, session dataclasses, SessionStore CRUD/refresh methods, schema creation, SQLite fallback, token hashing, and UTC serialization helpers."
+
+  frontend:
+    frontend/index.html: "Vite HTML shell for Employee Login; provides root mount node and loads /src/main.jsx."
+    frontend/src/employee/EmployeeShell.jsx: "Shared employee UI shell; renders skip link, top bar, theme toggle, test badge, footer, and applies light/dark document theme state."
+    frontend/src/employee/Home.jsx: "Employee home screen; loads authorized home data, redirects expired/unauthorized sessions to login, shows unavailable state, and renders sample employee details."
+    frontend/src/employee/Login.jsx: "Employee sign-in screen; validates work email/password, submits sign-in, suppresses duplicate submits, shows generic failures/session notices, and renders test sample credentials."
+    frontend/src/employee/api.js: "Frontend API client; signInEmployee() posts to /api/auth/sign-in and loadEmployeeHome() gets /api/employee/home with same-origin credentials and structured errors."
+    frontend/src/employee/employee.css: "Employee UI stylesheet; defines light/dark theme variables, login/home layouts, form controls, alerts, sample cards, and responsive behavior."
+    frontend/src/main.jsx: "React bootstrap and route switch; exports App, chooses Home for /employee or Login otherwise, reads bootstrap/sample and session-expired query state, and mounts React."
+    frontend/src/styleMock.js: "Jest CSS module stub used by frontend tests."
+
+  tests:
+    backend/conftest.py: "pytest path setup for backend tests; inserts backend root into sys.path for api imports."
+    backend/tests/test_employee_contracts.py: "Backend contract tests for employee sign-in outcomes, generic denials, staff reset behavior, provider failure cases, no-store responses, and cookie issuance."
+    backend/tests/test_employee_identity.py: "Unit tests for EmployeeIdentityProvider; covers successful verification/status, rejected credentials, provider failure, auth headers, and adapter result shapes."
+    backend/tests/test_employee_private_access.py: "Unit tests for private employee pages/data; verifies enabled sessions load /employee and /api/employee/home, no-store headers, status checks, and activity recording."
+    backend/tests/test_employee_sessions.py: "Unit tests for session boundaries and persistence; covers idle/absolute expiry, public nonqualifying routes, revoked sessions, monotonic concurrent refresh, and unverifiable account denial."
+    backend/tests/test_employee_sign_in.py: "Unit tests for POST /api/auth/sign-in; verifies enabled credentials create secure cookie and rejected credentials return identical no-cookie failures."
+    backend/tests/test_health.py: "Unit test for public GET /api/health returning {status: ok} without auth."
+    e2e/features/feat-000-preview-foundation.feature: "Gherkin scenario for FEAT-000 health preview; describes unauthenticated GET /api/health success."
+    e2e/features/feat-001-simple-employee-login.feature: "Gherkin scenarios for FEAT-001 employee login; covers equal access, validation, generic rejection, sample credentials, staff reset, and expired-session recovery."
+    e2e/fixtures/feat-000-preview-foundation.seed.json: "Seed fixture for FEAT-000; maps FAC-001 to an unauthenticated GET /api/health request."
+    e2e/fixtures/feat-001-simple-employee-login.seed.json: "Seed fixture for FEAT-001; defines employee accounts, invalid inputs, rejection cases, sample/staff credentials, expired-session outcome, and FAC-to-record mappings."
+    e2e/support/employeeLogin.ts: "Playwright support helpers; loads seed records, resolves test passwords, resets identity-provider state, submits sign-in, and asserts home/signed-out/no-excluded-control states."
+    e2e/support/identity-provider.mjs: "Local HTTPS identity-provider stub for e2e; loads seeded accounts, exposes health/admin reset endpoints, verifies credentials, returns account status, and supports staff password reset."
+    e2e/tests/feat-000/fac-001.spec.ts: "Playwright test for FEAT-000 FAC-001; reads health seed and verifies GET /api/health returns HTTP 200 with status ok."
+    e2e/tests/feat-001/fac-001.spec.ts: "Playwright test for FEAT-001 FAC-001; signs in two enabled employees, verifies same-origin sign-in requests, shared home access, sample data card, and theme control."
+    e2e/tests/feat-001/fac-002.spec.ts: "Playwright tests for FEAT-001 FAC-002; verifies blank/malformed inputs do not submit and unknown email/wrong password show the same generic signed-out error."
+    e2e/tests/feat-001/fac-003.spec.ts: "Playwright test for FEAT-001 FAC-003; verifies displayed sample credentials sign in and representative employee home details appear."
+    e2e/tests/feat-001/fac-004.spec.ts: "Playwright test for FEAT-001 FAC-004; verifies staff-created credentials, external reset, old-password rejection, reset-password success, and omitted self-service/sign-out controls."
+    e2e/tests/feat-001/fac-005.spec.ts: "Playwright test for FEAT-001 FAC-005; stubs expired home response, verifies redirect to login notice, then signs in again to recover."
+    frontend/src/employee/employee.test.jsx: "Jest tests for employee frontend; covers same-origin API helpers, successful navigation, client validation, duplicate-submit suppression, generic failures, sample credentials/data, and expired-session redirect."
+    frontend/src/main.test.js: "Jest smoke test for frontend bootstrap; verifies Vite dev script, root HTML, createRoot mount, and App rendering."
+
+  config:
+    .gitignore: "Repository ignore rules for dependencies, build output, Python caches, validation reports, local databases, virtualenvs, logs, and local environment files."
+    backend/.bandit: "Bandit configuration excluding local envs, caches, and generated runtime folders from Python security scanning."
+    backend/requirements.txt: "Pinned backend runtime dependencies for FastAPI, httpx, psycopg, pydantic-settings, SQLAlchemy, and uvicorn."
+    buildiq.preview.json: "Preview process configuration; declares FastAPI backend entrypoint api.main:app with /api/health and React frontend workdir."
+    e2e/.gitignore: "E2E ignore rules for Playwright reports, temporary certificates/runtime files, node_modules, and local databases."
+    e2e/package.json: "Playwright package manifest; defines npm test script and pinned @playwright/test dev dependency."
+    e2e/playwright.config.ts: "Playwright configuration; sets Chromium project, base URL, tracing/screenshots/video, and web servers for identity stub, FastAPI backend, and Vite frontend."
+    frontend/eslint.config.mjs: "Frontend ESLint flat config; ignores build/dependency output and enables JSX parsing with no-unused-vars for JS/JSX files."
+    frontend/package.json: "Frontend package manifest; defines Vite dev/build/preview scripts, React/Vite dependencies, Jest/jsdom test setup, Babel presets, coverage collection, and CSS module mapping."
+    frontend/vite.config.js: "Vite React configuration; registers React plugin and proxies /api requests to the local FastAPI server."
+
+  docs:
+    README.md: "Repository README; names the logintest3 project."
+    docs/ard.md: "Architecture requirements document for Employee Login; defines stack, components, identity/session decisions, APIs, data/security/ops constraints, risks, and open architecture questions."
+    docs/employee-login-launch-checks.md: "Launch checklist for Employee Login; records automated evidence, deployed integration gates, observability requirements, rollout holds, and employee communication notes."
+    docs/employee-private-route-inventory.md: "Private route inventory; lists protected /employee and /api/employee/home routes, public routes, and qualifying-activity guard policy."
+    docs/prd.md: "Product requirements document for Employee Login; defines goals, scope, personas, functional/nonfunctional requirements, acceptance criteria, journey, constraints, risks, and rollout considerations."
