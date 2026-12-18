@@ -1,0 +1,15 @@
+{
+  "requests": [
+    {
+      "id": "health-request",
+      "method": "GET",
+      "path": "/api/health",
+      "credentials": null
+    }
+  ],
+  "scenarios": {
+    "FAC-001": [
+      "health-request"
+    ]
+  }
+}
