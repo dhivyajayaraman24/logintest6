@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -30,6 +31,7 @@ ABSOLUTE_LIMIT = timedelta(hours=8)
 AUTH_REQUIRED = "AUTH_REQUIRED"
 SESSION_EXPIRED = "SESSION_EXPIRED"
 ACCESS_UNAVAILABLE = "ACCESS_UNAVAILABLE"
+EmployeeClock = Callable[[], datetime]
 
 
 class DenialReason(StrEnum):
@@ -61,10 +63,20 @@ class AuthorizedEmployee:
     display_name: str
 
 
+def get_employee_clock() -> EmployeeClock:
+    """Return the UTC clock used during employee request authorization."""
+    return _utc_now
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
 async def authorize_employee_request(
     request: Request,
     session_store: SessionStoreDependency,
     provider: IdentityProviderDependency,
+    clock: Annotated[EmployeeClock, Depends(get_employee_clock)],
 ) -> AuthorizedEmployee:
     """Authorize a private request and record qualifying activity."""
     token = request.cookies.get(SESSION_COOKIE_NAME)
@@ -78,7 +90,7 @@ async def authorize_employee_request(
     if session is None:
         raise _auth_required()
 
-    now_utc = datetime.now(UTC)
+    now_utc = clock()
     _raise_if_expired(session, now_utc)
 
     account_status = await _read_account_status(
@@ -93,7 +105,7 @@ async def authorize_employee_request(
     if account_status.status is not AccountStatus.ENABLED:
         raise _auth_required()
 
-    recorded_at = datetime.now(UTC)
+    recorded_at = clock()
     try:
         was_recorded = await session_store.record_qualifying_activity(
             token,
