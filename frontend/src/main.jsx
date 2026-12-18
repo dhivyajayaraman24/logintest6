@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-function App() {
+export function App() {
   return (
     <main>
       <h1>logintest3</h1>
@@ -11,8 +11,10 @@ function App() {
 
 const rootElement = document.getElementById('root');
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+if (rootElement !== null) {
+  createRoot(rootElement).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
