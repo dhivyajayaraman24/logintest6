@@ -1,0 +1,372 @@
+{
+  "records": [
+    {
+      "id": "employee-enabled-alex-rivera",
+      "type": "employeeAccount",
+      "description": "Enabled synthetic employee for successful sign-in coverage.",
+      "providerProvisioning": {
+        "operation": "upsertEmployeeAccount",
+        "providerAccountId": "acct-test-alex-rivera",
+        "email": "alex.rivera@example.test",
+        "displayName": "Alex Rivera",
+        "status": "enabled",
+        "eligible": true
+      },
+      "credentials": {
+        "email": "alex.rivera@example.test",
+        "password": {
+          "value": "TestOnly-Alex-Login-001!"
+        }
+      },
+      "browserContracts": {
+        "signInRequest": {
+          "method": "POST",
+          "path": "/api/auth/sign-in",
+          "credentials": "same-origin",
+          "body": {
+            "email": "alex.rivera@example.test",
+            "passwordSource": "credentials.password.value"
+          }
+        },
+        "signInResponse": {
+          "status": 200,
+          "body": {
+            "next": "/employee"
+          }
+        },
+        "homeRequest": {
+          "method": "GET",
+          "path": "/api/employee/home",
+          "credentials": "same-origin"
+        },
+        "homeResponse": {
+          "status": 200,
+          "body": {
+            "displayName": "acct-test-alex-rivera",
+            "employee": {
+              "name": "acct-test-alex-rivera"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "employee-enabled-morgan-chen",
+      "type": "employeeAccount",
+      "description": "Second enabled synthetic employee for shared employee feature coverage.",
+      "providerProvisioning": {
+        "operation": "upsertEmployeeAccount",
+        "providerAccountId": "acct-test-morgan-chen",
+        "email": "morgan.chen@example.test",
+        "displayName": "Morgan Chen",
+        "status": "enabled",
+        "eligible": true
+      },
+      "credentials": {
+        "email": "morgan.chen@example.test",
+        "password": {
+          "value": "TestOnly-Morgan-Login-002!"
+        }
+      },
+      "browserContracts": {
+        "signInRequest": {
+          "method": "POST",
+          "path": "/api/auth/sign-in",
+          "credentials": "same-origin",
+          "body": {
+            "email": "morgan.chen@example.test",
+            "passwordSource": "credentials.password.value"
+          }
+        },
+        "signInResponse": {
+          "status": 200,
+          "body": {
+            "next": "/employee"
+          }
+        },
+        "homeRequest": {
+          "method": "GET",
+          "path": "/api/employee/home",
+          "credentials": "same-origin"
+        },
+        "homeResponse": {
+          "status": 200,
+          "body": {
+            "displayName": "acct-test-morgan-chen",
+            "employee": {
+              "name": "acct-test-morgan-chen"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "invalid-input-blank-fields",
+      "type": "invalidInputCase",
+      "description": "Blank work email and password are handled by browser-side validation without submitting.",
+      "formInput": {
+        "email": "",
+        "password": ""
+      },
+      "expectedBrowserBehavior": {
+        "submitsSignInRequest": false,
+        "fieldErrors": [
+          "Enter your work email.",
+          "Enter your app-specific password."
+        ],
+        "signedIn": false
+      }
+    },
+    {
+      "id": "invalid-input-malformed-email",
+      "type": "invalidInputCase",
+      "description": "Malformed work email is handled by browser-side validation without submitting.",
+      "formInput": {
+        "email": "not-a-work-email",
+        "password": "TestOnly-Input-Password-003!"
+      },
+      "expectedBrowserBehavior": {
+        "submitsSignInRequest": false,
+        "fieldErrors": [
+          "Enter a valid email address."
+        ],
+        "signedIn": false
+      }
+    },
+    {
+      "id": "rejection-unknown-email",
+      "type": "signInRejection",
+      "description": "Unknown nonproduction work email receives the generic rejection outcome.",
+      "credentials": {
+        "email": "unknown.employee@example.test",
+        "password": {
+          "value": "TestOnly-Unknown-Password-004!"
+        }
+      },
+      "providerOutcome": {
+        "verify": {
+          "outcome": "rejected"
+        }
+      },
+      "browserContracts": {
+        "signInRequest": {
+          "method": "POST",
+          "path": "/api/auth/sign-in",
+          "credentials": "same-origin",
+          "body": {
+            "email": "unknown.employee@example.test",
+            "passwordSource": "credentials.password.value"
+          }
+        },
+        "signInResponse": {
+          "status": 401,
+          "body": {
+            "code": "SIGN_IN_REJECTED"
+          }
+        },
+        "displayedMessage": "We couldn’t sign you in. Check your work email and password, then try again.",
+        "signedIn": false
+      }
+    },
+    {
+      "id": "rejection-wrong-password",
+      "type": "signInRejection",
+      "description": "Wrong password for an enabled employee receives the same generic rejection outcome.",
+      "accountId": "employee-enabled-alex-rivera",
+      "credentials": {
+        "email": "alex.rivera@example.test",
+        "password": {
+          "value": "TestOnly-Wrong-Password-005!"
+        }
+      },
+      "providerOutcome": {
+        "verify": {
+          "outcome": "rejected"
+        }
+      },
+      "browserContracts": {
+        "signInRequest": {
+          "method": "POST",
+          "path": "/api/auth/sign-in",
+          "credentials": "same-origin",
+          "body": {
+            "email": "alex.rivera@example.test",
+            "passwordSource": "credentials.password.value"
+          }
+        },
+        "signInResponse": {
+          "status": 401,
+          "body": {
+            "code": "SIGN_IN_REJECTED"
+          }
+        },
+        "displayedMessage": "We couldn’t sign you in. Check your work email and password, then try again.",
+        "signedIn": false
+      }
+    },
+    {
+      "id": "sample-account-jordan-lee",
+      "type": "sampleEmployeeAccount",
+      "description": "Designated test sample shown on the login page.",
+      "providerProvisioning": {
+        "operation": "upsertEmployeeAccount",
+        "providerAccountId": "acct-test-jordan-lee",
+        "email": "employee@example.test",
+        "displayName": "Jordan Lee",
+        "status": "enabled",
+        "eligible": true
+      },
+      "loginPageBootstrap": {
+        "environment": "test",
+        "sampleCredentials": {
+          "email": "employee@example.test",
+          "password": {
+            "configRef": "EMPLOYEE_LOGIN_SAMPLE_PASSWORD"
+          }
+        }
+      },
+      "credentials": {
+        "email": "employee@example.test",
+        "password": {
+          "configRef": "EMPLOYEE_LOGIN_SAMPLE_PASSWORD"
+        }
+      },
+      "browserContracts": {
+        "signInRequest": {
+          "method": "POST",
+          "path": "/api/auth/sign-in",
+          "credentials": "same-origin",
+          "body": {
+            "email": "employee@example.test",
+            "passwordSource": "credentials.password.configRef"
+          }
+        },
+        "signInResponse": {
+          "status": 200,
+          "body": {
+            "next": "/employee"
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-home-jordan-lee",
+      "type": "employeeHomeDetails",
+      "description": "Representative home details for the designated sample employee.",
+      "accountId": "sample-account-jordan-lee",
+      "homeRequest": {
+        "method": "GET",
+        "path": "/api/employee/home",
+        "credentials": "same-origin"
+      },
+      "homeResponse": {
+        "status": 200,
+        "body": {
+          "displayName": "Jordan Lee",
+          "employee": {
+            "name": "Jordan Lee",
+            "email": "employee@example.test"
+          }
+        }
+      }
+    },
+    {
+      "id": "staff-managed-account-riley-patel",
+      "type": "staffManagedEmployeeAccount",
+      "description": "Employee account created and reset by designated staff outside the browser.",
+      "providerProvisioning": {
+        "createOperation": "staffCreateEmployeeAccount",
+        "resetOperation": "staffResetEmployeeCredentials",
+        "providerAccountId": "acct-test-riley-patel",
+        "email": "riley.patel@example.test",
+        "displayName": "Riley Patel",
+        "status": "enabled",
+        "eligible": true
+      },
+      "initialCredentials": {
+        "email": "riley.patel@example.test",
+        "password": {
+          "value": "TestOnly-Riley-Initial-006!"
+        }
+      },
+      "resetCredentials": {
+        "email": "riley.patel@example.test",
+        "password": {
+          "value": "TestOnly-Riley-Reset-007!"
+        }
+      },
+      "browserContracts": {
+        "initialSignIn": {
+          "status": 200,
+          "body": {
+            "next": "/employee"
+          }
+        },
+        "oldPasswordAfterReset": {
+          "status": 401,
+          "body": {
+            "code": "SIGN_IN_REJECTED"
+          },
+          "displayedMessage": "We couldn’t sign you in. Check your work email and password, then try again."
+        },
+        "resetPasswordSignIn": {
+          "status": 200,
+          "body": {
+            "next": "/employee"
+          }
+        },
+        "excludedEmployeeControls": [
+          "registration",
+          "password reset",
+          "role selector",
+          "manual sign out"
+        ]
+      }
+    },
+    {
+      "id": "expired-session-api-outcome",
+      "type": "apiOutcome",
+      "description": "Expired private API response used to verify return-to-sign-in recovery.",
+      "request": {
+        "method": "GET",
+        "path": "/api/employee/home",
+        "credentials": "same-origin"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "SESSION_EXPIRED"
+        }
+      },
+      "expectedBrowserBehavior": {
+        "redirectPath": "/login",
+        "notice": "Your session expired. Sign in again to return to the employee area.",
+        "signedIn": false
+      }
+    }
+  ],
+  "scenarios": {
+    "FAC-001": [
+      "employee-enabled-alex-rivera",
+      "employee-enabled-morgan-chen"
+    ],
+    "FAC-002": [
+      "invalid-input-blank-fields",
+      "invalid-input-malformed-email",
+      "rejection-unknown-email",
+      "rejection-wrong-password",
+      "employee-enabled-alex-rivera"
+    ],
+    "FAC-003": [
+      "sample-account-jordan-lee",
+      "sample-home-jordan-lee"
+    ],
+    "FAC-004": [
+      "staff-managed-account-riley-patel"
+    ],
+    "FAC-005": [
+      "expired-session-api-outcome",
+      "employee-enabled-morgan-chen"
+    ]
+  }
+}
