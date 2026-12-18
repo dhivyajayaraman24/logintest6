@@ -17,7 +17,7 @@ def _session_token() -> str:
 
 
 def _session_lookup_key() -> str:
-    return "-".join(("session", "lookup", "fixture"))
+    return "session-lookup-fixture"
 
 
 @dataclass

@@ -24,6 +24,9 @@
     ],
     "transform": {
       "^.+\\.[jt]sx?$": "babel-jest"
+    },
+    "moduleNameMapper": {
+      "\\.(css)$": "<rootDir>/src/styleMock.js"
     }
   },
   "babel": {
