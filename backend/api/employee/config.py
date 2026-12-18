@@ -19,7 +19,7 @@ class DeploymentEnvironment(StrEnum):
 class ProviderAuthScheme(StrEnum):
     """Confirmed server authentication schemes for provider access."""
 
-    BEARER_CLIENT_SECRET = "bearer_client_secret"
+    BEARER_CLIENT_SECRET = "bearer_client_secret"  # nosec B105
 
 
 class EmployeeIdentitySettings(BaseSettings):

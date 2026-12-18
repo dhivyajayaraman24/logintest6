@@ -21,7 +21,11 @@ Handler = Callable[[httpx.Request], httpx.Response | Awaitable[httpx.Response]]
 
 
 def _client_secret() -> str:
-    return "-".join(("secret", "token"))
+    return "secret-token"  # nosec B105
+
+
+def _password_field_name() -> str:
+    return "password"  # nosec B105
 
 
 def _settings() -> EmployeeIdentitySettings:
@@ -37,7 +41,7 @@ def _settings() -> EmployeeIdentitySettings:
         verify_path="/v1/identity/verify",
         status_path="/v1/identity/accounts/{account_id}/status",
         verify_email_field="email",
-        verify_password_field="password",
+        verify_password_field=_password_field_name(),
         verify_tenant_field="tenant_id",
         verify_store_field="store_id",
         verify_success_field="verified",
