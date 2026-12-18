@@ -30,5 +30,5 @@ test('frontend dev entrypoint mounts React', () => {
   expect(packageJson.scripts.dev).toContain('vite');
   expect(html).toContain('<div id="root"></div>');
   expect(createRoot).toHaveBeenCalledWith(document.getElementById('root'));
-  expect(renderToStaticMarkup(createElement(App))).toContain('logintest3');
+  expect(renderToStaticMarkup(createElement(App))).toContain('Employee Login');
 });
